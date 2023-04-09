@@ -1,18 +1,19 @@
 <script setup lang="ts">
+import { backendUrl } from "@/Constants.vue";
 import { useThemeStore } from "@/stores/theme";
-import { ref, computed, watch, getCurrentInstance } from "vue";
+import { ref, computed, watch } from "vue";
 import type { ProfileData } from "../../../types.vue";
 import EditPasswordForm from "./EditPasswordDialog.vue";
+import EditProfilPictureForm from "./EditProfilPictureForm.vue";
 
-const { theme, themeClasses } = useThemeStore();
+const { themeClasses } = useThemeStore();
 
 const props = defineProps<{
   profileData: ProfileData;
   fetchData: () => void;
 }>();
 
-
-const api = "http://be-sakugwejdev.ddns.net/api/v1";
+const api = backendUrl;
 
 const isEditingName = ref(false);
 const isEditingBirthdate = ref(false);
@@ -21,7 +22,9 @@ const isEditingEmail = ref(false);
 const isEditingPhone = ref(false);
 
 const newUsername = ref(props.profileData.username);
-const newBirthDate = ref(props.profileData.birthDate.slice(0, 10));
+const newBirthDate = ref(
+  props.profileData.birthDate ? props.profileData.birthDate.slice(0, 10) : ""
+);
 const newGender = ref(props.profileData.gender);
 const newEmail = ref(props.profileData.email);
 const newPhoneNumber = ref(props.profileData.phoneNumber);
@@ -50,9 +53,8 @@ const isEditing = computed(() => {
 });
 
 const isLoading = computed(() => {
-  return (props.profileData.username === '') || isSubmitting.value;
+  return props.profileData.username === "" || isSubmitting.value;
 });
-
 
 const handleEditButton = (field: String) => {
   switch (field) {
@@ -114,7 +116,7 @@ const handleSaveButton = async (field: String) => {
       break;
   }
   isSubmitting.value = true;
-  const res = await fetch(`${api}/user/change-profile`, {
+  await fetch(`${api}/user/change-profile`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -122,7 +124,6 @@ const handleSaveButton = async (field: String) => {
     },
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
   props.fetchData();
 };
 </script>
@@ -133,10 +134,15 @@ const handleSaveButton = async (field: String) => {
     :class="themeClasses.bgSecondary"
   >
     <div class="flex flex-col mx-16 mb-2 items-center">
-      <img src="/src/assets/icons/user.png" alt="user" class="w-24 m-4" />
-      <button :class="themeClasses.bgMain" class="button mb-3">
-        Ubah Foto Profil
-      </button>
+      <img
+        :src="profileData.profilePicture || '/src/assets/icons/user.png'"
+        alt="user"
+        class="w-24 h-24 m-4 object-cover rounded-full"
+      />
+      <EditProfilPictureForm
+        :profile-picture="props.profileData.profilePicture || ''"
+        :fetch-data="props.fetchData"
+      />
       <EditPasswordForm class="my-2" />
     </div>
     <div class="my-3 flex flex-col">
@@ -169,7 +175,12 @@ const handleSaveButton = async (field: String) => {
           <div class="flex flex-row">
             <p class="text-base w-40">Tanggal lahir</p>
             <p class="text-base" v-if="!isEditingBirthdate">
-              : {{ props.profileData.birthDate ? props.profileData.birthDate.slice(0, 10) : "" }}
+              :
+              {{
+                props.profileData.birthDate
+                  ? props.profileData.birthDate.slice(0, 10)
+                  : ""
+              }}
             </p>
             <input type="date" v-model="newBirthDate" v-else />
             <button
@@ -235,7 +246,7 @@ const handleSaveButton = async (field: String) => {
               Ubah
             </button>
             <button
-              class="ml-2 text-color-dark-bocchi"
+              :class="themeClasses.textDark"
               @click="handleSaveButton('email')"
               v-if="isEditingEmail"
             >
@@ -267,12 +278,7 @@ const handleSaveButton = async (field: String) => {
           </div>
         </div>
       </div>
-      <p
-        v-if="isLoading"
-        :class="themeClasses.textDark"
-      >
-        Loading...
-      </p>
+      <p v-if="isLoading" :class="themeClasses.textDark">Loading...</p>
     </div>
   </div>
 </template>

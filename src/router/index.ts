@@ -53,18 +53,6 @@ const router = createRouter({
       beforeEnter: guard,
     },
     {
-      path: "/rekening/:id/detail-rekening",
-      name: "detail-rekening",
-      component: () => import("../views/rekening/DetailRekeningView.vue"),
-      beforeEnter: guard,
-    },
-    {
-      path: "/rekening/:id/edit-rekening",
-      name: "edit-rekening",
-      component: () => import("../views/rekening/EditRekeningView.vue"),
-      beforeEnter: guard,
-    },
-    {
       path: "/catatan",
       name: "catatan",
       component: () => import("../views/CatatanView.vue"),

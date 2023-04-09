@@ -4,7 +4,6 @@ import ExportImport from "../item/profile/ExportImport.vue";
 import Notification from "../item/profile/NotificationComponent.vue";
 import Theme from "../item/profile/ThemeComponent.vue";
 import type { ProfileData } from "../../types.vue";
-import { ref, watch } from "vue";
 
 const props = defineProps<{
   profileData: ProfileData;

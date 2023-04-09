@@ -2,7 +2,9 @@
 import { useThemeStore } from "@/stores/theme";
 import { ref, computed } from "vue";
 
-const api = "http://be-sakugwejdev.ddns.net/api/v1";
+import { backendUrl } from "@/Constants.vue";
+
+const api = backendUrl;
 
 const dialog = ref(false);
 const newPassword = ref("");
@@ -23,7 +25,7 @@ const handleSaveButton = async () => {
     return;
   }
   error.value = "";
-  const res = await fetch(`${api}/user/change-profile`, {
+  await fetch(`${api}/user/change-profile`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -38,7 +40,7 @@ const handleSaveButton = async () => {
   confirmNewPassword.value = "";
 };
 
-const { theme, themeClasses } = useThemeStore();
+const { themeClasses } = useThemeStore();
 </script>
 
 <template>

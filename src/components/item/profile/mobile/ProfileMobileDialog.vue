@@ -2,24 +2,29 @@
 import { useThemeStore } from "@/stores/theme";
 import { ref, watch } from "vue";
 import type { ProfileData, NewProfileData } from "../../../../types.vue";
+import { backendUrl } from "@/Constants.vue";
 
 const props = defineProps<{
   profileData: ProfileData;
   fetchData: () => void;
 }>();
 
-const api = "http://be-sakugwejdev.ddns.net/api/v1";
+const api = backendUrl;
 
 const dialog = ref(false);
 const newUsername = ref(props.profileData.username);
-const newBirthDate = ref(props.profileData.birthDate.slice(0, 10));
+const newBirthDate = ref(
+  props.profileData.birthDate ? props.profileData.birthDate.slice(0, 10) : ""
+);
 const newGender = ref(props.profileData.gender);
 const newEmail = ref(props.profileData.email);
 const newPhoneNumber = ref(props.profileData.phoneNumber);
 
 watch(props, () => {
   newUsername.value = props.profileData.username;
-  newBirthDate.value = props.profileData.birthDate.slice(0, 10);
+  if (props.profileData.birthDate)
+    newBirthDate.value = props.profileData.birthDate.slice(0, 10);
+  else newBirthDate.value = "";
   newGender.value = props.profileData.gender;
   newEmail.value = props.profileData.email;
   newPhoneNumber.value = props.profileData.phoneNumber;
@@ -42,7 +47,7 @@ const handleSaveButton = async () => {
     delete payload.newEmail;
   }
 
-  const res = await fetch(`${api}/user/change-profile`, {
+  await fetch(`${api}/user/change-profile`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -50,7 +55,6 @@ const handleSaveButton = async () => {
     },
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
   props.fetchData();
 };
 
@@ -59,15 +63,15 @@ const { themeClasses } = useThemeStore();
 
 <template>
   <v-row justify="center">
-    <v-dialog v-model="dialog" persistent width="1024">
+    <v-dialog v-model="dialog" persistent width="1152">
       <template v-slot:activator="{ props }">
         <button :class="themeClasses.bgMain" class="button" v-bind="props">
-          Edit Profil
+          Edit Data Profil
         </button>
       </template>
       <v-card :class="themeClasses.bgSecondary" class="rounded-lg">
         <v-card-text>
-          <h3 class="text-center">Edit Profil</h3>
+          <h3 class="text-center">Edit Data Profil</h3>
           <div
             class="bg-color-white p-4 rounded-lg flex flex-row align-center justify-between"
           >

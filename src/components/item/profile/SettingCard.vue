@@ -6,7 +6,7 @@ const props = defineProps({
   desc: String,
 });
 
-const { theme, themeClasses } = useThemeStore();
+const { themeClasses } = useThemeStore();
 </script>
 <template>
   <div

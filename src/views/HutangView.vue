@@ -1,49 +1,67 @@
 <script setup lang="ts">
 import HeaderMobile from "../components/item/header/HeaderMobile.vue";
 import NavigationBar from "../components/item/navigation/NavigationBar.vue";
-import Hutang from "../components/item/hutang/Hutang.vue";
+import HutangMobile from "../components/item/hutang/HutangMobile.vue";
 import HutangDesktop from "../components/desktop/HutangDesktop.vue";
-import TambahHutangPiutang from "../components/item/hutang/TambahHutangPiutang.vue";
+import FormHutangPiutang from "../components/item/hutang/container/HutangPiutangContainer.vue";
+import { backendUrl } from "@/Constants.vue";
 
 import { onMounted, nextTick, ref } from "vue";
 
-import type { DebtData } from "../types.vue";
+import type { Debt, DebtData } from "../types.vue";
 
 const windowWidth = ref(window.innerWidth);
-const tambahHutangPiutang = ref<InstanceType<typeof TambahHutangPiutang>>();
+const formHutangPiutang = ref<InstanceType<typeof FormHutangPiutang>>();
 const debtData = ref<DebtData>([]);
 const page = ref(0);
+const until = ref("");
+const sort = ref("");
+const limit = ref(0);
 
 // const testlocalapi = "http://localhost:3001/api/v1";
-const api = "http://be-sakugwejdev.ddns.net/api/v1";
+
+const api = backendUrl;
 
 onMounted(() => {
   nextTick(() => {
     window.addEventListener("resize", () => {
       windowWidth.value = window.innerWidth;
+      if (windowWidth.value > 1152) {
+        page.value = 0;
+        fetchData();
+      }
     });
   });
 });
 
+const debtEdit = ref<Debt>({} as Debt);
+
 const activatedDialog = (_dialog: boolean) => {
-  tambahHutangPiutang.value?.activatedDialog(_dialog);
+  formHutangPiutang.value?.activatedDialog(_dialog);
 };
 
 const deactivatedDialog = (_insert: boolean) => {
+  debtEdit.value = {} as Debt;
   if (_insert) fetchData();
 };
 
-const fetchData = async (_until: string = "") => {
+const fetchData = async () => {
   try {
-    console.log(_until);
-    const limit = countData();
-    const res = await fetch(`${api}/debts?limit=${limit}&skip=${limit*page.value}&until=${_until}`, {
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
-    method: "GET",
-    });
-    const data = await res.json();
+    const response = await fetch(
+      `${api}/debts?limit=${limit.value}&skip=${
+        limit.value * page.value
+      }&until=${until.value}&sort=${sort.value}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        method: "GET",
+      }
+    );
+    const data = await response.json();
+
+    if (response.status !== 200) throw new Error(data.message);
+
     if (debtData.value.length !== 0 && data.data.length === 0) {
       page.value -= 1;
       return;
@@ -51,39 +69,73 @@ const fetchData = async (_until: string = "") => {
     debtData.value = data.data;
   } catch (error: any) {
     console.log(error.message);
+    if (error.message.endsWith("not found")) debtData.value = [];
   }
+};
+
+const editDebt = (debt: Debt) => {
+  debtEdit.value = debt;
+  activatedDialog(true);
 };
 
 const changePage = (_page: number) => {
   if (page.value + _page < 0) return;
   page.value += _page;
   fetchData();
-}
+};
+
+const changeInterval = (_until: string) => {
+  page.value = 0;
+  until.value = _until;
+  fetchData();
+};
+
+const changeSort = (_sort: string) => {
+  page.value = 0;
+  sort.value = _sort;
+  fetchData();
+};
 
 const countData = () => {
-  return Math.floor((window.screen.height - 200) / 80) - 3;
-}
+  limit.value = Math.floor((window.screen.height - 200) / 80) - 3;
+};
 
+countData();
 fetchData();
 </script>
 
 <template>
   <main>
-    <TambahHutangPiutang ref="tambahHutangPiutang" @close="deactivatedDialog" />
-    <div v-if="windowWidth < 1024">
+    <FormHutangPiutang
+      v-bind:debt="debtEdit"
+      ref="formHutangPiutang"
+      @close="deactivatedDialog"
+    />
+    <div v-if="windowWidth < 1152">
       <HeaderMobile> Hutang </HeaderMobile>
-      <Hutang @trigger-tambahkan="activatedDialog" @close="deactivatedDialog" />
+      <HutangMobile
+        @trigger-tambahkan="activatedDialog"
+        @trigger-delete="fetchData"
+        @trigger-edit="editDebt"
+        @trigger-change-page="changePage"
+        @trigger-change-interval="changeInterval"
+        @trigger-change-sort="changeSort"
+        v-bind:debt-data="debtData"
+        :fetch-data="fetchData"
+      />
     </div>
     <div v-else class="app-container">
       <NavigationBar currentPage="hutang" />
-      <HutangDesktop 
-      @trigger-tambahkan="activatedDialog" 
-      @trigger-delete="fetchData"
-      @trigger-change-page="changePage"
-      @trigger-change-interval="fetchData"
-      v-bind:debt-data="debtData"
-      :fetch-data="fetchData" />
+      <HutangDesktop
+        @trigger-tambahkan="activatedDialog"
+        @trigger-delete="fetchData"
+        @trigger-edit="editDebt"
+        @trigger-change-page="changePage"
+        @trigger-change-interval="changeInterval"
+        @trigger-change-sort="changeSort"
+        v-bind:debt-data="debtData"
+        :fetch-data="fetchData"
+      />
     </div>
-
   </main>
 </template>
