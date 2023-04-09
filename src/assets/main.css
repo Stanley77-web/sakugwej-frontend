@@ -19,8 +19,8 @@
   --ryo-dark: #1c4180;
   --kita-dark: #bd1e19;
   --nijika-dark: #cf8414;
-  --iris-80: #7879F1;
-  --lighter-gray: #EEEEEE;
+  --iris-80: #7879f1;
+  --lighter-gray: #eeeeee;
 }
 
 /* Background Color Class */
@@ -74,6 +74,26 @@
 
 .bg-color-dark-kita {
   background-color: var(--kita-dark);
+}
+
+.btn-active-bocchi:hover,
+.btn-active-bocchi:active {
+  background-color: var(--bocchi);
+}
+
+.btn-active-ryo:hover,
+.btn-active-ryo:active {
+  background-color: var(--ryo);
+}
+
+.btn-active-nijika:hover,
+.btn-active-nijika:active {
+  background-color: var(--nijika);
+}
+
+.btn-active-kita:hover,
+.btn-active-kita:active {
+  background-color: var(--kita);
 }
 
 .bg-color-white {
@@ -171,7 +191,7 @@
 }
 
 .icon-ryo {
-  filter: hue-rotate(248deg) saturate(1.9) brightness(1.0);
+  filter: hue-rotate(248deg) saturate(1.9) brightness(1);
 }
 
 .icon-nijika {
@@ -305,20 +325,8 @@ body {
 
 .mobile-navigation-bar-item {
   padding: 12px 16px;
-  background-color: var(--bocchi-light);
   border-bottom: 1px solid var(--bocchi);
 }
-
-.mobile-navigation-bar-item:hover {
-  background-color: var(--bocchi);
-}
-
-.mobile-navigation-bar-item:active {
-  background-color: var(--bocchi);
-}
-
-
-
 
 .navigation-bar-items {
   display: flex;
@@ -352,4 +360,9 @@ body {
 
 body::-webkit-scrollbar {
   display: none;
+}
+
+button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
 }

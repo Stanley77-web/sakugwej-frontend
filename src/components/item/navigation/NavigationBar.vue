@@ -3,7 +3,7 @@ import { useThemeStore } from "@/stores/theme";
 
 type Page = "home" | "rekening" | "catatan" | "hutang" | "profile";
 
-const props = defineProps<{
+defineProps<{
   currentPage: Page;
 }>();
 

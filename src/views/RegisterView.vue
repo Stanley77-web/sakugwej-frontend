@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Register from "../components/RegisterComponent.vue";
+import Register from "../components/item/auth/RegisterComponent.vue";
 </script>
 
 <template>

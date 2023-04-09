@@ -2,15 +2,36 @@
 import { useThemeStore } from "@/stores/theme";
 import { ref } from "vue";
 
-const api = "http://be-sakugwejdev.ddns.net/api/v1";
+import { backendUrl } from "@/Constants.vue";
+
+const api = backendUrl;
 
 const dialog = ref(false);
+
+const isLoading = ref(false);
 
 const { themeClasses } = useThemeStore();
 
 const handleSelectButton = async (theme: string) => {
   localStorage.setItem("theme", theme);
+  await sumbitTheme(theme);
   window.location.reload();
+};
+
+const sumbitTheme = async (theme: string) => {
+  isLoading.value = true;
+  const payload = {
+    newTheme: theme,
+  };
+  await fetch(`${api}/user/change-profile`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  isLoading.value = false;
 };
 </script>
 
@@ -152,9 +173,11 @@ const handleSelectButton = async (theme: string) => {
           :class="themeClasses.bgMain"
           class="button mb-4"
           @click="dialog = false"
+          :disabled="isLoading"
         >
           Batal
         </button>
+        <p class="pl-4" v-if="isLoading">Loading...</p>
       </v-card-actions>
     </v-card>
   </v-dialog>

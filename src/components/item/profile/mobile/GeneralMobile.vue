@@ -2,6 +2,7 @@
 import { useThemeStore } from "@/stores/theme";
 import type { ProfileData } from "@/types.vue";
 import EditPasswordForm from "../EditPasswordDialog.vue";
+import EditProfilPictureForm from "../EditProfilPictureForm.vue";
 import ProfileMobileForm from "./ProfileMobileDialog.vue";
 
 const props = defineProps<{
@@ -18,7 +19,11 @@ const { themeClasses } = useThemeStore();
     class="flex flex-col rounded-3xl my-2 py-4 px-8 h-fit mx-8"
   >
     <div class="flex flex-col mx-16 items-center">
-      <img src="/src/assets/icons/user.png" alt="user" class="w-24 m-4" />
+      <img
+        :src="profileData.profilePicture || '/src/assets/icons/user.png'"
+        alt="user"
+        class="w-24 h-24 m-4 object-cover rounded-full"
+      />
       <div class="text-center mb-2">
         <p class="font-bold">{{ props.profileData.username }}</p>
         <p>{{ props.profileData.email }}</p>
@@ -28,7 +33,12 @@ const { themeClasses } = useThemeStore();
         :fetch-data="props.fetchData"
         class="my-1"
       />
-      <EditPasswordForm class="my-2" />
+      <EditProfilPictureForm
+        :profile-picture="props.profileData.profilePicture || ''"
+        class="my-1"
+        :fetch-data="props.fetchData"
+      />
+      <EditPasswordForm class="my-1" />
     </div>
   </div>
 </template>

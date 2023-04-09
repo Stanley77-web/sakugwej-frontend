@@ -11,6 +11,7 @@ type ThemeClasses = {
   borderMain: string;
   borderDark: string;
   icon: string;
+  btnActive: string;
 };
 
 export const useThemeStore = defineStore("theme", () => {
@@ -29,6 +30,7 @@ export const useThemeStore = defineStore("theme", () => {
           borderMain: "border-color-main-ryo",
           borderDark: "border-color-dark-ryo",
           icon: "icon-ryo",
+          btnActive: "btn-active-ryo",
         };
       case "nijika":
         return {
@@ -41,6 +43,7 @@ export const useThemeStore = defineStore("theme", () => {
           borderMain: "border-color-main-nijika",
           borderDark: "border-color-dark-nijika",
           icon: "icon-nijika",
+          btnActive: "btn-active-nijika",
         };
       case "kita":
         return {
@@ -53,6 +56,7 @@ export const useThemeStore = defineStore("theme", () => {
           borderMain: "border-color-main-kita",
           borderDark: "border-color-dark-kita",
           icon: "icon-kita",
+          btnActive: "btn-active-kita",
         };
       default: // bocchi
         return {
@@ -65,6 +69,7 @@ export const useThemeStore = defineStore("theme", () => {
           borderMain: "border-color-main-bocchi",
           borderDark: "border-color-dark-bocchi",
           icon: "icon-bocchi",
+          btnActive: "btn-active-bocchi",
         };
     }
   });
