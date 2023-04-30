@@ -1,60 +1,63 @@
 <script setup lang="ts">
-import HeaderMobile from "@/components/item/header/HeaderMobile.vue";
-import NavigationBar from "@/components/item/navigation/NavigationBar.vue";
-import RekeningMobile from "@/components/item/rekening/RekeningMobile.vue";
+import HeaderMobile from "@/components/common/HeaderMobile.vue";
+import NavigationBar from "@/components/navigation/NavigationBar.vue";
+import RekeningMobile from "@/components/mobile/RekeningMobile.vue";
 import RekeningDesktop from "@/components/desktop/RekeningDesktop.vue";
-import FormRekening from "@/components/item/rekening/FormRekening.vue";
-import { backendUrl } from "@/Constants.vue";
+import FormRekening from "@/components/pages/rekening/form/FormRekening.vue";
+import { api } from "@/Constants.vue";
 
 import { onMounted, ref, nextTick } from "vue";
-import { useThemeStore } from "@/stores/theme";
+// import { useThemeStore } from "@/stores/theme"
 
 import type { AccountData, Account } from "@/types.vue";
 
-const { themeClasses } = useThemeStore();
-const themeClass = themeClasses;
-
 const accountData = ref<AccountData>([]);
 const accountEdit = ref<Account>({} as Account);
+const page = ref(0);
 const sort = ref("");
 const limit = ref(0);
 
 const windowWidth = ref(window.innerWidth);
 
-const dialog = ref(false);
-
-const api = backendUrl;
-// const testlocalapi = "http://localhost:3001/api/v1";
+const formRekening = ref<InstanceType<typeof FormRekening>>();
 
 onMounted(() => {
   nextTick(() => {
     window.addEventListener("resize", () => {
+      if (
+        (window.innerWidth < 1080 && windowWidth.value >= 1080) ||
+        (window.innerWidth >= 1080 && windowWidth.value < 1080)
+      ) {
+        fetchData();
+      }
       windowWidth.value = window.innerWidth;
       countData();
-      fetchData();
     });
   });
 });
 
 const editAccount = (account: Account) => {
   accountEdit.value = account;
+  // console.log(accountEdit.value);
   activatedDialog(true);
 };
 
 const activatedDialog = (_dialog: boolean) => {
-  dialog.value = _dialog;
+  console.log(accountEdit.value);
+  formRekening.value?.activatedDialog(_dialog);
 };
 
 const deactivatedDialog = (_insert: boolean) => {
   accountEdit.value = {} as Account;
   if (_insert) fetchData();
-  dialog.value = false;
 };
 
 const fetchData = async () => {
   try {
     const response = await fetch(
-      `${api}/accounts?limit=${limit.value}&sort=${sort.value}`,
+      `${api}/accounts?limit=${limit.value}&sort=${sort.value}&skip=${
+        limit.value * page.value
+      }`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -63,7 +66,12 @@ const fetchData = async () => {
     );
     const data = await response.json();
 
-    if (response.status !== 200) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
+
+    if (accountData.value.length !== 0 && data.data.length === 0) {
+      page.value -= 1;
+      return;
+    }
 
     accountData.value = data.data;
   } catch (error: any) {
@@ -73,7 +81,6 @@ const fetchData = async () => {
 };
 
 const searchAccount = async (query: string) => {
-  console.log(query);
   try {
     const response = await fetch(
       `${api}/accounts?search=${query}&limit=${limit.value}`,
@@ -85,13 +92,19 @@ const searchAccount = async (query: string) => {
     );
     const data = await response.json();
 
-    if (response.status !== 200) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
 
     accountData.value = data.data;
   } catch (error: any) {
-    console.log(error);
+    console.log(error.message);
     if (error.message.endsWith("not found")) accountData.value = [];
   }
+};
+
+const changePage = (_page: number) => {
+  if (page.value + _page < 0) return;
+  page.value += _page;
+  fetchData();
 };
 
 const changeSort = async (_sort: string) => {
@@ -100,7 +113,9 @@ const changeSort = async (_sort: string) => {
 };
 
 function countData() {
-  limit.value = Math.floor((window.screen.height - 200) / 80) - 3;
+  if (windowWidth.value < 1080)
+    limit.value = Math.floor((window.screen.height - 200) / 96);
+  else limit.value = Math.floor((window.screen.height - 200) / 96) - 2;
 }
 
 countData();
@@ -109,34 +124,34 @@ fetchData();
 
 <template>
   <main>
-    <v-dialog v-model="dialog" persistent width="512">
-      <v-card :class="themeClass.bgSecondary" class="rounded-lg">
-        <div class="mb-4">
-          <FormRekening
-            @close="deactivatedDialog"
-            v-bind:account="accountEdit"
-          />
-        </div>
-      </v-card>
-    </v-dialog>
-    <div v-if="windowWidth < 1152">
+    <FormRekening
+      ref="formRekening"
+      @close="deactivatedDialog"
+      v-bind:account="accountEdit"
+    />
+    <div v-if="windowWidth < 1080">
       <HeaderMobile> Rekening </HeaderMobile>
       <RekeningMobile
-        @trigger-tambahkan="activatedDialog"
         v-bind:account-data="accountData"
         :fetch-data="fetchData"
+        @trigger-tambahkan="activatedDialog"
+        @trigger-change-page="changePage"
         @trigger-search="searchAccount"
         @trigger-change-sort="changeSort"
         @trigger-edit="editAccount"
         @trigger-delete="fetchData"
       />
     </div>
-    <div v-else class="app-container">
+    <div
+      v-else
+      class="flex flex-row justify-start h-full w-full overflow-hidden"
+    >
       <NavigationBar currentPage="rekening" />
       <RekeningDesktop
-        @trigger-tambahkan="activatedDialog"
         v-bind:account-data="accountData"
         :fetch-data="fetchData"
+        @trigger-tambahkan="activatedDialog"
+        @trigger-change-page="changePage"
         @trigger-search="searchAccount"
         @trigger-change-sort="changeSort"
         @trigger-edit="editAccount"

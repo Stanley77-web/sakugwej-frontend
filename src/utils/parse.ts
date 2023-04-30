@@ -8,7 +8,7 @@ const parseNominal = (nominal: number) => {
     .split(",")[0];
 };
 
-const parseToDueDate = (dueDate: Date) => {
+const diffDays = (date: Date) => {
   const utc = new Date()
     .toLocaleDateString("en-US", {
       year: "numeric",
@@ -18,8 +18,12 @@ const parseToDueDate = (dueDate: Date) => {
     })
     .split("/");
   const localTime = `${utc[2]}-${utc[0]}-${utc[1]}`;
-  const diff = new Date(dueDate).getTime() - new Date(localTime).getTime();
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const diff = new Date(date).getTime() - new Date(localTime).getTime();
+  return Math.floor(diff / (1000 * 60 * 60 * 24));
+};
+
+const parseToDueDate = (dueDate: Date) => {
+  const days = diffDays(dueDate);
 
   if (days < 0) {
     return "Terlewat";
@@ -120,6 +124,7 @@ const parseToDateDetail = (date: Date) => {
 
 export {
   parseNominal,
+  diffDays,
   parseToDueDate,
   parseToToday,
   parseIntervalDate,

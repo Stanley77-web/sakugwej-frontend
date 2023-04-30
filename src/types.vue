@@ -18,47 +18,52 @@ export type NewProfileData = {
 };
 
 export type Account = {
-  _id: string;
-  userId: string;
+  _id?: string;
+  userId?: string;
   name: string;
   number: string;
   amount: number;
   description: string;
   image: string;
-  priority: number;
+  priority?: number;
 };
 
 export type AccountData = Account[];
 
 export type Debt = {
-  _id: string;
-  userId: string;
+  _id?: string;
+  userId?: string;
   type: string;
-  amount: number;
+  amount: number | string;
   name: string;
   description: string;
-  startDate: Date;
-  dueDate: Date;
+  startDate: Date | string;
+  dueDate: Date | string;
 };
 
 export type DebtData = Debt[];
 
 export type Transaction = {
-  _id: string;
-  userId: string;
+  _id?: string;
+  userId?: string;
   type: string;
-  amount: number;
+  amount: number | string;
   category: {
     name: string;
     image: string;
   };
   accountId: string;
   description: string;
-  createdAt: Date;
+  createdAt: Date | string;
 };
 
 export type TransactionData = {
   interval: number;
   notes: Transaction[];
 }[];
+
+export type Option = {
+  name: string;
+  value: string;
+};
 </script>

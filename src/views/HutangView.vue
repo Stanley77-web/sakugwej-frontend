@@ -1,30 +1,35 @@
 <script setup lang="ts">
-import HeaderMobile from "../components/item/header/HeaderMobile.vue";
-import NavigationBar from "../components/item/navigation/NavigationBar.vue";
-import HutangMobile from "../components/item/hutang/HutangMobile.vue";
-import HutangDesktop from "../components/desktop/HutangDesktop.vue";
-import FormHutangPiutang from "../components/item/hutang/container/HutangPiutangContainer.vue";
-import { backendUrl } from "@/Constants.vue";
+import HeaderMobile from "@/components/common/HeaderMobile.vue";
+import NavigationBar from "@/components/navigation/NavigationBar.vue";
+import HutangMobile from "@/components/mobile/HutangMobile.vue";
+import HutangDesktop from "@/components/desktop/HutangDesktop.vue";
+import FormHutangPiutang from "@/components/pages/hutang/form/FormHutangPiutang.vue";
+import { api } from "@/Constants.vue";
 
 import { onMounted, nextTick, ref } from "vue";
 
-import type { Debt, DebtData } from "../types.vue";
+import type { Debt, DebtData } from "@/types.vue";
 
-const windowWidth = ref(window.innerWidth);
-const formHutangPiutang = ref<InstanceType<typeof FormHutangPiutang>>();
 const debtData = ref<DebtData>([]);
+
 const page = ref(0);
 const until = ref("");
 const sort = ref("");
 const limit = ref(0);
 
-// const testlocalapi = "http://localhost:3001/api/v1";
+const windowWidth = ref(window.innerWidth);
 
-const api = backendUrl;
+const formHutangPiutang = ref<InstanceType<typeof FormHutangPiutang>>();
 
 onMounted(() => {
   nextTick(() => {
     window.addEventListener("resize", () => {
+      if (
+        (window.innerWidth < 1080 && windowWidth.value >= 1080) ||
+        (window.innerWidth >= 1080 && windowWidth.value < 1080)
+      ) {
+        fetchData();
+      }
       windowWidth.value = window.innerWidth;
       if (windowWidth.value > 1152) {
         page.value = 0;
@@ -60,7 +65,7 @@ const fetchData = async () => {
     );
     const data = await response.json();
 
-    if (response.status !== 200) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
 
     if (debtData.value.length !== 0 && data.data.length === 0) {
       page.value -= 1;
@@ -97,7 +102,9 @@ const changeSort = (_sort: string) => {
 };
 
 const countData = () => {
-  limit.value = Math.floor((window.screen.height - 200) / 80) - 3;
+  if (windowWidth.value < 1080)
+    limit.value = Math.floor((window.screen.height - 200) / 96);
+  else limit.value = Math.floor((window.screen.height - 200) / 96) - 2;
 };
 
 countData();
@@ -111,7 +118,7 @@ fetchData();
       ref="formHutangPiutang"
       @close="deactivatedDialog"
     />
-    <div v-if="windowWidth < 1152">
+    <div v-if="windowWidth < 1080">
       <HeaderMobile> Hutang </HeaderMobile>
       <HutangMobile
         @trigger-tambahkan="activatedDialog"
@@ -124,7 +131,10 @@ fetchData();
         :fetch-data="fetchData"
       />
     </div>
-    <div v-else class="app-container">
+    <div
+      v-else
+      class="flex flex-row justify-start h-full w-full overflow-hidden"
+    >
       <NavigationBar currentPage="hutang" />
       <HutangDesktop
         @trigger-tambahkan="activatedDialog"

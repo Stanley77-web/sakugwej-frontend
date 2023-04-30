@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
-import { backendUrl } from "@/Constants.vue";
+import { api } from "@/Constants.vue";
+import { getGoogleUrl } from "@/utils/googleOAuth";
+
 const username = ref("");
 const email = ref("");
 const password = ref("");
 const confirmPassword = ref("");
+
 const err = ref("");
 const isLoading = ref(false);
 
-const api = backendUrl;
+const from = "/register";
 
 const checkEmail = () => {
   const emailRegex = /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/g;
@@ -68,7 +71,7 @@ const register = async () => {
         confirmPassword: confirmPassword.value,
       }),
     });
-    if (response.status !== 201) {
+    if (!response.ok) {
       const data = await response.json();
       throw new Error(data.userMessage);
     } else {
@@ -92,8 +95,15 @@ const clearInput = () => {
 <template>
   <div class="form-bg w-full h-screen flex">
     <div class="form-container flex flex-col place-items-center m-auto">
-      <h1 class="blue text-center">Mulai Atur</h1>
-      <h2 class="blue text-center mb-title-form">Keuangan Anda!</h2>
+      <img
+        src="src\assets\logo-long.svg"
+        class="img-login font-bold text-center text-xl"
+        alt="SakuGwej"
+      />
+      <h1 class="text-center font-weight-black">Mulai Atur</h1>
+      <h2 class="text-center font-weight-black mb-title-form">
+        Keuangan Anda!
+      </h2>
       <input
         class="input-field mb-field-form"
         v-model="username"
@@ -125,6 +135,16 @@ const clearInput = () => {
       <p v-if="isLoading" class="mb-4">Loading...</p>
       <p v-if="err" class="mb-4 text-rose-500">{{ err }}</p>
       <button class="mx-auto auth-button" @click="register">Register</button>
+      <v-divider :thickness="3" color="rgba(0, 0, 0, 0.75)"></v-divider>
+      <a :href="getGoogleUrl(from)" id="btn-google">
+        <button id="btn-google" class="mx-auto auth-button">
+          <img
+            class="button-logo"
+            src="src\assets\Google__G__Logo.svg"
+            alt="Google Logo"
+          /><span>Google</span>
+        </button>
+      </a>
     </div>
   </div>
 </template>
@@ -134,5 +154,26 @@ const clearInput = () => {
   width: 360px;
   min-height: fit-content;
   padding: 32px;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.img-login {
+  width: 40%;
+  height: 100%;
+  filter: invert(12%) sepia(0%) saturate(1%) hue-rotate(222deg) brightness(94%)
+    contrast(88%);
+  margin-bottom: 16px;
+}
+
+#btn-google {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+.button-logo {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
 }
 </style>

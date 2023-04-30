@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import HeaderMobile from "../components/item/header/HeaderMobile.vue";
-import NavigationBar from "../components/item/navigation/NavigationBar.vue";
-import HomeMobile from "../components/item/home/HomeMobile.vue";
-import HomeDesktop from "../components/desktop/HomeDesktop.vue";
-import { backendUrl } from "@/Constants.vue";
+import HeaderMobile from "@/components/common/HeaderMobile.vue";
+import NavigationBar from "@/components/navigation/NavigationBar.vue";
+import FormRekening from "@/components/pages/rekening/form/FormRekening.vue";
+import HomeMobile from "@/components/mobile/HomeMobile.vue";
+import HomeDesktop from "@/components/desktop/HomeDesktop.vue";
+
+import { api } from "@/Constants.vue";
 
 import { onMounted, ref, nextTick } from "vue";
 // import { useThemeStore } from "@/stores/theme";
@@ -15,14 +17,17 @@ const accountEdit = ref<Account>({} as Account);
 
 const windowWidth = ref(window.innerWidth);
 
-const dialog = ref(false);
-
-const api = backendUrl;
-// const testlocalapi = "http://localhost:3001/api/v1";
+const formRekening = ref<InstanceType<typeof FormRekening>>();
 
 onMounted(() => {
   nextTick(() => {
     window.addEventListener("resize", () => {
+      if (
+        (window.innerWidth < 1080 && windowWidth.value >= 1080) ||
+        (window.innerWidth >= 1080 && windowWidth.value < 1080)
+      ) {
+        fetchData();
+      }
       windowWidth.value = window.innerWidth;
     });
   });
@@ -34,25 +39,24 @@ const editAccount = (account: Account) => {
 };
 
 const activatedDialog = (_dialog: boolean) => {
-  dialog.value = _dialog;
+  formRekening.value?.activatedDialog(_dialog);
 };
 
-// const deactivatedDialog = (_insert: boolean) => {
-//   accountEdit.value = {} as Account;
-//   if (_insert) fetchData();
-//   dialog.value = false;
-// };
+const deactivatedDialog = (_insert: boolean) => {
+  accountEdit.value = {} as Account;
+  if (_insert) fetchData();
+};
 
 const fetchData = async () => {
   try {
-    const response = await fetch(`${api}/accounts?priority=true`, {
+    const response = await fetch(`${api}/accounts?priority=true&limit=6`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     });
     const data = await response.json();
 
-    if (response.status !== 200) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
 
     accountData.value = data.data;
   } catch (error: any) {
@@ -62,27 +66,33 @@ const fetchData = async () => {
 };
 
 fetchData();
-
-// function countData() {
-//   return Math.floor((window.screen.height - 200) / 80) - 3;
-// }
 </script>
 
 <template>
   <main>
-    <div v-if="windowWidth < 1152">
+    <FormRekening
+      ref="formRekening"
+      @close="deactivatedDialog"
+      v-bind:account="accountEdit"
+    />
+    <div v-if="windowWidth < 1080">
       <HeaderMobile> Home </HeaderMobile>
       <HomeMobile
         v-bind:account-data="accountData"
         :fetch-data="fetchData"
+        @trigger-tambahkan="activatedDialog"
         @trigger-edit="editAccount"
       />
     </div>
-    <div v-else class="app-container">
+    <div
+      v-else
+      clas="flex flex-row justify-start h-full w-full overflow-hidden"
+    >
       <NavigationBar currentPage="home" />
       <HomeDesktop
         v-bind:account-data="accountData"
         :fetch-data="fetchData"
+        @trigger-tambahkan="activatedDialog"
         @trigger-edit="editAccount"
       />
     </div>

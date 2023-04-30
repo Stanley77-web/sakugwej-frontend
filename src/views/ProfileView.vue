@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import HeaderMobile from "../components/item/header/HeaderMobile.vue";
-import NavigationBar from "../components/item/navigation/NavigationBar.vue";
-import ProfileDesktop from "../components/desktop/ProfileDesktop.vue";
-import ProfileMobile from "../components/item/profile/mobile/ProfileMobile.vue";
+import HeaderMobile from "@/components/common/HeaderMobile.vue";
+import NavigationBar from "@/components/navigation/NavigationBar.vue";
+import ProfileDesktop from "@/components/desktop/ProfileDesktop.vue";
+import ProfileMobile from "@/components/mobile/ProfileMobile.vue";
 
 import { onMounted, ref, nextTick } from "vue";
-import type { ProfileData } from "../types.vue";
-import { backendUrl } from "@/Constants.vue";
+
+import { api } from "@/Constants.vue";
+
+import type { ProfileData } from "@/types.vue";
 
 const windowWidth = ref(window.innerWidth);
 
@@ -18,8 +20,6 @@ onMounted(() => {
   });
 });
 
-const api = backendUrl;
-
 const profileData = ref<ProfileData>({
   username: "",
   birthDate: "",
@@ -29,7 +29,6 @@ const profileData = ref<ProfileData>({
 });
 
 const fetchData = async () => {
-  console.log(localStorage.getItem("token"));
   const res = await fetch(`${api}/user/profile`, {
     headers: {
       Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -44,14 +43,17 @@ fetchData();
 
 <template>
   <main>
-    <div v-if="windowWidth < 1152">
+    <div v-if="windowWidth < 1080">
       <HeaderMobile> Profil </HeaderMobile>
       <ProfileMobile
         v-bind:profile-data="profileData"
         :fetch-data="fetchData"
       />
     </div>
-    <div v-else class="app-container">
+    <div
+      v-else
+      class="flex flex-row justify-start h-full w-full overflow-hidden"
+    >
       <NavigationBar currentPage="profile" />
       <ProfileDesktop
         v-bind:profile-data="profileData"

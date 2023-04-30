@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { chartDefault } from "@/Constants.vue";
 
 const guard = (to: any, from: any, next: any) => {
   const isAuthenticated = localStorage.getItem("token");
@@ -14,7 +15,27 @@ const checkAuth = (to: any, from: any, next: any) => {
   if (isAuthenticated) {
     next("/home");
   } else {
-    next();
+    if (to.query) {
+      if (to.query.token) {
+        console.log("Updating localstorage");
+        localStorage.setItem("token", to.query.token);
+        localStorage.setItem("theme", to.query.theme.split("}")[0]);
+
+        // set default charts
+        for (let i = 1; i <= 6; i++) {
+          if (localStorage.getItem(`chart-${i}`)) continue;
+          localStorage.setItem(
+            `chart-${i}`,
+            JSON.stringify(chartDefault[`canvas-${i}`])
+          );
+        }
+        next("/home");
+      } else {
+        next();
+      }
+    } else {
+      next();
+    }
   }
 };
 

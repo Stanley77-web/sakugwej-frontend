@@ -1,11 +1,15 @@
-import { backendUrl } from "@/Constants.vue";
+import { api } from "@/Constants.vue";
 import type { Account, Debt, Transaction } from "@/types.vue";
 
-const api = backendUrl;
-
-async function addRekening(rekeningObj: any) {
+async function addRekening(rekeningObj: Account, isTestError: boolean = false) {
   try {
-    const response = await fetch(`${api}/accounts`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/accounts?error=true`;
+    } else {
+      url = `${api}/accounts`;
+    }
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -15,15 +19,24 @@ async function addRekening(rekeningObj: any) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
+    return data;
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
 
-async function addHutang(hutangObj: any) {
+async function addHutang(hutangObj: Debt, isTestError: boolean = false) {
   try {
-    const response = await fetch(`${api}/debts`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/debts?error=true`;
+    } else {
+      url = `${api}/debts`;
+    }
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -33,15 +46,27 @@ async function addHutang(hutangObj: any) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) throw new Error(data.message);
-  } catch (error) {
+    if (!response.ok) throw new Error(data.message);
+    return data;
+  } catch (error: any) {
     console.log(error);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
 
-async function addCatatan(catatanObj: any) {
+async function addCatatan(
+  catatanObj: Transaction,
+  isTestError: boolean = false
+) {
   try {
-    const response = await fetch(`${api}/transactions`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/transactions?error=true`;
+    } else {
+      url = `${api}/transactions`;
+    }
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -51,15 +76,24 @@ async function addCatatan(catatanObj: any) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
+    return data;
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
 
-async function getRekening() {
+async function getRekening(isTestError: boolean = false) {
   try {
-    const response = await fetch(`${api}/accounts`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/accounts?error=true`;
+    } else {
+      url = `${api}/accounts`;
+    }
+    const response = await fetch(url, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -67,18 +101,26 @@ async function getRekening() {
     });
     const data = await response.json();
 
-    if (response.status !== 200) {
+    if (!response.ok) {
       throw new Error(data.message);
     } else {
       return data;
     }
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
-async function getCatatan() {
+async function getCatatan(isTestError: boolean = false) {
   try {
-    const response = await fetch(`${api}/transactions`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/transactions?error=true`;
+    } else {
+      url = `${api}/transactions`;
+    }
+    const response = await fetch(url, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -86,18 +128,26 @@ async function getCatatan() {
     });
     const data = await response.json();
 
-    if (response.status !== 200) {
+    if (!response.ok) {
       throw new Error(data.message);
     } else {
       return data;
     }
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
-async function getHutang() {
+async function getHutang(isTestError: boolean = false) {
   try {
-    const response = await fetch(`${api}/debts`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/debts?error=true`;
+    } else {
+      url = `${api}/debts`;
+    }
+    const response = await fetch(url, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -105,19 +155,27 @@ async function getHutang() {
     });
     const data = await response.json();
 
-    if (response.status !== 200) {
+    if (!response.ok) {
       throw new Error(data.message);
     } else {
       return data;
     }
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
 
-async function deleteRekening(id: string) {
+async function deleteRekening(id: string, isTestError: boolean = false) {
   try {
-    const response = await fetch(`${api}/accounts/${id}`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/accounts/${id}?error=true`;
+    } else {
+      url = `${api}/accounts/${id}`;
+    }
+    const response = await fetch(url, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -126,16 +184,28 @@ async function deleteRekening(id: string) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
 
     return data;
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
-async function editRekening(rekeningObj: Account, id: string) {
+async function editRekening(
+  rekeningObj: Account,
+  id: string,
+  isTestError: boolean = false
+) {
   try {
-    const response = await fetch(`${api}/accounts/${id}`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/accounts/${id}?error=true`;
+    } else {
+      url = `${api}/accounts/${id}`;
+    }
+    const response = await fetch(url, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -145,14 +215,23 @@ async function editRekening(rekeningObj: Account, id: string) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
+    return data;
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
-async function deleteCatatan(id: string) {
+async function deleteCatatan(id: string, isTestError: boolean = false) {
   try {
-    const response = await fetch(`${api}/transactions/${id}`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/transactions/${id}?error=true`;
+    } else {
+      url = `${api}/transactions/${id}`;
+    }
+    const response = await fetch(url, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -161,16 +240,28 @@ async function deleteCatatan(id: string) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
 
     return data;
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
-async function editCatatan(catatanObj: Transaction, id: string) {
+async function editCatatan(
+  catatanObj: Transaction,
+  id: string,
+  isTestError: boolean = false
+) {
   try {
-    const response = await fetch(`${api}/transactions/${id}`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/transactions/${id}?error=true`;
+    } else {
+      url = `${api}/transactions/${id}`;
+    }
+    const response = await fetch(url, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -180,14 +271,23 @@ async function editCatatan(catatanObj: Transaction, id: string) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
+    return data;
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
-async function deleteHutang(id: string) {
+async function deleteHutang(id: string, isTestError: boolean = false) {
   try {
-    const response = await fetch(`${api}/debts/${id}`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/debts/${id}?error=true`;
+    } else {
+      url = `${api}/debts/${id}`;
+    }
+    const response = await fetch(url, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -196,16 +296,27 @@ async function deleteHutang(id: string) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) throw new Error(data.message);
-
+    if (!response.ok) throw new Error(data.message);
     return data;
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
-async function editHutang(hutangObj: Debt, id: string) {
+async function editHutang(
+  hutangObj: Debt,
+  id: string,
+  isTestError: boolean = false
+) {
   try {
-    const response = await fetch(`${api}/debts/${id}`, {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/debts/${id}?error=true`;
+    } else {
+      url = `${api}/debts/${id}`;
+    }
+    const response = await fetch(url, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -215,9 +326,70 @@ async function editHutang(hutangObj: Debt, id: string) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) throw new Error(data.message);
+    if (!response.ok) throw new Error(data.message);
+    return data;
   } catch (error: any) {
     console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
+  }
+}
+
+async function deleteSelected(
+  id: string,
+  type: string,
+  isTestError: boolean = false
+) {
+  try {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/${type}/${id}?error=true`;
+    } else {
+      url = `${api}/${type}/${id}`;
+    }
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    });
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.message);
+
+    return data;
+  } catch (error: any) {
+    console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
+  }
+}
+
+async function deleteAll(type: string, isTestError: boolean = false) {
+  try {
+    let url: string;
+    if (isTestError) {
+      url = `${api}/${type}?error=true`;
+    } else {
+      url = `${api}/${type}`;
+    }
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    });
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.message);
+
+    return data;
+  } catch (error: any) {
+    console.log(error.message);
+    const errorTest = "Error Network";
+    return errorTest;
   }
 }
 
@@ -234,4 +406,6 @@ export {
   editCatatan,
   deleteHutang,
   editHutang,
+  deleteSelected,
+  deleteAll,
 };

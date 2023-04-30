@@ -20,5 +20,5 @@ module.exports = {
   parserOptions: {
     ecmaVersion: "latest",
   },
-  ignorePatterns: ["*.config.js"],
+  ignorePatterns: ["*.config.js", "sw.js", "workbox*.js"],
 };
